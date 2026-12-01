@@ -316,12 +316,169 @@ print("All test cases passed!")
 # Given the head of a singly linked list, reverse the list and return its new head.
 # Concepts: prev, current, next, pointer manipulation.
 
+class Solution:
+    def reverseList(self, head):
+        prev = None
+        current = head
+
+        while current:
+            next_node = current.next
+            current.next = prev
+            prev = current
+            current = next_node
+
+        return prev
+
 
 
 # Q8. Remove Nth Node From End of List Medium · LeetCode 19
 # Given the head of a linked list, remove the nth node from the end and return the head.
 # Concepts: Two pointers, fast/slow pointers, dummy node.
 
+
+# Define a linked-list node
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+
+class Solution:
+    def removeNthFromEnd(self, head, n):
+        dummy = ListNode(0)
+        dummy.next = head
+
+        slow = dummy
+        fast = dummy
+
+        # Move fast n + 1 steps ahead
+        for i in range(n + 1):
+            fast = fast.next
+
+        # Move both pointers together
+        while fast:
+            slow = slow.next
+            fast = fast.next
+
+        # Remove the target node
+        slow.next = slow.next.next
+
+        return dummy.next
+
+
+# Helper: Convert Python list into linked list
+def create_linked_list(values):
+    dummy = ListNode()
+    current = dummy
+
+    for value in values:
+        current.next = ListNode(value)
+        current = current.next
+
+    return dummy.next
+
+
+# Helper: Convert linked list into Python list
+def linked_list_to_list(head):
+    result = []
+
+    while head:
+        result.append(head.val)
+        head = head.next
+
+    return result
+
+
+# Test the solution
+solution = Solution()
+
+head = create_linked_list([1, 2, 3, 4, 5])
+result = solution.removeNthFromEnd(head, 5)
+
+print(linked_list_to_list(result))
+
+
 # Q9. Linked List Cycle II Medium · LeetCode 142
 # Given the head of a linked list, return the node where the cycle begins. If there is no cycle, return None.
 # Concepts: Floyd's Cycle Detection, slow/fast pointers, cycle entry.
+
+
+class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next
+
+
+class Solution:
+    def detectCycle(self, head):
+        slow = head
+        fast = head
+
+        # Phase 1: Detect cycle
+        while fast and fast.next:
+            slow = slow.next
+            fast = fast.next.next
+
+            if slow == fast:
+                break
+        else:
+            return None
+
+        # Phase 2: Find cycle entry
+        slow = head
+
+        while slow != fast:
+            slow = slow.next
+            fast = fast.next
+
+        return slow
+
+
+# Helper: Create linked list with optional cycle
+def create_linked_list(values, pos=-1):
+    if not values:
+        return None, []
+
+    nodes = [ListNode(value) for value in values]
+
+    for i in range(len(nodes) - 1):
+        nodes[i].next = nodes[i + 1]
+
+    if pos != -1:
+        nodes[-1].next = nodes[pos]
+
+    return nodes[0], nodes
+
+
+# Test cases
+solution = Solution()
+
+test_cases = [
+    ([3, 2, 0, -4], 1, 2),
+    ([1, 2], 0, 1),
+    ([1], -1, None),
+    ([1, 2, 3, 4, 5], 2, 3),
+    ([1, 2, 3], -1, None),
+    ([7], 0, 7)
+]
+
+for values, pos, expected in test_cases:
+    head, nodes = create_linked_list(values, pos)
+
+    result = solution.detectCycle(head)
+
+    actual = result.val if result else None
+
+    # Check node identity, not just its value
+    if expected is None:
+        assert result is None
+    else:
+        expected_node = nodes[pos]
+        assert result is expected_node
+
+    print(
+        f"PASS | Input: {values}, pos={pos} "
+        f"| Expected: {expected} | Actual: {actual}"
+    )
+
+print("\nAll test cases passed!")
